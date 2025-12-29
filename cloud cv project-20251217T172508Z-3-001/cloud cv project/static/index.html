@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Resume Screening SaaS AI</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: auto; padding: 20px; background-color: #f4f4f9; }
+        h1 { color: #0078d4; } /* Azure Blue */
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        input, button { padding: 10px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+        button { background-color: #0078d4; color: white; border: none; cursor: pointer; font-weight: bold;}
+        button:hover { background-color: #005a9e; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #0078d4; color: white; }
+        .score-high { color: green; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+   <h1>Resume Screening AI (VERSION 3 FIXED)</h1>
+
+    <div class="card">
+        <h3>📂 Upload Candidate Resume</h3>
+        <input type="text" id="name" placeholder="Candidate Name">
+        <input type="file" id="fileInput">
+        <button onclick="uploadResume()">Analyze Resume with AI</button>
+        <p id="status"></p>
+    </div>
+
+    <div class="card">
+        <h3>📊 HR Dashboard (Real-time SQL Data)</h3>
+        <button onclick="loadDashboard()">Refresh Data</button>
+        <table id="scoreTable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>File</th>
+                    <th>AI Score</th>
+                    <th>AI Analysis</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script>
+        async function uploadResume() {
+            const name = document.getElementById('name').value;
+            const fileInput = document.getElementById('fileInput');
+            const status = document.getElementById('status');
+            
+            if(!fileInput.files[0]) { alert("Please select a file!"); return; }
+
+            const formData = new FormData();
+            formData.append("candidate_name", name);
+            formData.append("file", fileInput.files[0]);
+
+            status.innerText = "⏳ Uploading to Blob Storage & Triggering AI...";
+
+            try {
+                const response = await fetch("/upload_resume/", {
+                    method: "POST",
+                    body: formData
+                });
+                const result = await response.json();
+                status.innerText = `✅ Success! AI Score: ${result.ai_score}`;
+                loadDashboard();
+            } catch (e) {
+                status.innerText = "❌ Error connecting to API";
+            }
+        }
+
+        async function loadDashboard() {
+            // GOOD
+const response = await fetch("/get_dashboard");
+            const data = await response.json();
+            const tbody = document.querySelector("#scoreTable tbody");
+            tbody.innerHTML = "";
+            data.forEach(row => {
+                const tr = `<tr>
+                    <td>${row.name}</td>
+                    <td>${row.filename}</td>
+                    <td class="score-high">${row.score}/100</td>
+                    <td>${row.analysis}</td>
+                </tr>`;
+                tbody.innerHTML += tr;
+            });
+        }
+        
+        // Load data on start
+        loadDashboard();
+    </script>
+</body>
+</html>

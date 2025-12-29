@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+python-multipart
+pymysql
+azure-storage-blob
+requests
